@@ -1,4 +1,4 @@
-"""Shared value types used at MLOps provider boundaries."""
+"""Typed, provider-neutral value models for the MLOps platform."""
 
 from dataclasses import dataclass
 from typing import Any, Mapping, Protocol, Sequence
@@ -23,12 +23,26 @@ class CostLimits:
 
 
 @dataclass(frozen=True)
+class PlanSpec:
+    """Immutable description of intended work used for dry-run and approval."""
+
+    plan_id: str
+    version: str
+    steps: tuple[str, ...]
+    inputs: Mapping[str, Any]
+    permissions: tuple[str, ...]
+    estimated_cost: float | None = None
+    estimated_llm_tokens: int | None = None
+    currency: str | None = None
+
+
+@dataclass(frozen=True)
 class PlanApproval:
-    """Approval bound to one exact plan and its declared permissions."""
+    """Approval bound to one exact plan hash, version, and permission set."""
 
     plan_hash: str
     plan_version: str
-    permissions: Sequence[str]
+    permissions: tuple[str, ...]
     max_external_cost: float | None
 
 
@@ -53,6 +67,15 @@ class IngestionReceipt:
     artifact: ArtifactRef
     idempotency_key: str
     deduplicated: bool
+
+
+@dataclass(frozen=True)
+class GateResult:
+    """Approval decision and a concise reason suitable for operator display."""
+
+    allowed: bool
+    plan_hash: str
+    reason: str
 
 
 class DataSource(Protocol):

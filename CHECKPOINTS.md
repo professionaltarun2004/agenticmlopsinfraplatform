@@ -35,3 +35,9 @@
 - **Verified:** Reviewed the changed scope and declarations; `git diff --check` completed without whitespace errors. No tests or runtime behavior were added or run.
 - **Open/Assumptions:** Numeric external-spend and LLM token/cost caps still need values; executable sub-agent isolation needs an enforcement decision.
 - **Next:** Approve the remaining blocking decisions before enabling external or sub-agent execution.
+
+## Contract and approval gate layer
+- **Done:** Added typed plan/approval models and deterministic SHA-256 plan hashing; implemented dry-run planning, exact-hash approval checks, and recursive sensitive-key redaction; added a no-I/O dry-run mock source and approval-gate tests.
+- **Verified:** `python -m unittest discover -s tests -p 'test_approval_gate.py' -v` passed all 6 tests. `git diff --check` reported no whitespace errors.
+- **Open/Assumptions:** Cost and token caps still require concrete values before real cost-bearing or LLM calls; mock source is for dry-run verification only.
+- **Next:** Review and approve limits before implementing any live provider path.
