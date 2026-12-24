@@ -176,9 +176,13 @@ class Tracker(Protocol):
     """Record experiment metadata behind a replaceable tracking provider."""
 
     def record(
-        self, context: RunContext, result: TrainingResult
+        self,
+        context: RunContext,
+        result: TrainingResult,
+        validation: ValidationReport,
+        plan_preview: Mapping[str, Any],
     ) -> ArtifactRef:
-        """Persist metrics and model artifacts within the configured run boundary."""
+        """Persist safe run status, metrics, plan preview, and model artifacts."""
         ...
 
 
