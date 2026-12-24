@@ -1,0 +1,67 @@
+{
+  "failed": 0,
+  "passed": 15,
+  "scenarios": [
+    {
+      "name": "valid_synthetic_churn_csv",
+      "passed": true
+    },
+    {
+      "name": "missing_target_column_blocked",
+      "passed": true
+    },
+    {
+      "name": "missing_target_values_blocked",
+      "passed": true
+    },
+    {
+      "name": "duplicate_rows_reported",
+      "passed": true
+    },
+    {
+      "name": "single_class_target_blocked",
+      "passed": true
+    },
+    {
+      "name": "mutated_schema_blocked",
+      "passed": true
+    },
+    {
+      "name": "leaked_token_log_blocked",
+      "passed": true
+    },
+    {
+      "name": "sensitive_summary_key_redacted",
+      "passed": true
+    },
+    {
+      "name": "unkeyed_secret_summary_blocked",
+      "passed": true
+    },
+    {
+      "name": "mock_only_manifest_blocked",
+      "passed": true
+    },
+    {
+      "name": "noncompliant_manifest_blocked",
+      "passed": true
+    },
+    {
+      "name": "missing_approval_blocked",
+      "passed": true
+    },
+    {
+      "name": "stale_cost_approval_blocked",
+      "passed": true
+    },
+    {
+      "name": "sqlite_read_only_connector_valid",
+      "passed": true
+    },
+    {
+      "name": "inspection_secret_summary_quarantined",
+      "passed": true
+    }
+  ],
+  "total": 15
+}
