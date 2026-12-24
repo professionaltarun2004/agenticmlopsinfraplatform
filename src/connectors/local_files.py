@@ -4,11 +4,20 @@ from pathlib import Path
 
 import pandas as pd
 
-from src.contracts.types import RunContext, ValidationReport
+from src.contracts.types import ConnectorManifest, RunContext, ValidationReport
 
 
 class LocalFileDataSource:
     """Load local CSV or Parquet datasets without external calls or writes."""
+
+    manifest = ConnectorManifest(
+        name="local-csv-parquet",
+        supports_dry_run=True,
+        read_only=True,
+        mutates_input_frames=False,
+        mock_only=False,
+        compliant=True,
+    )
 
     def connect(self, source_ref: str, context: RunContext) -> pd.DataFrame:
         """Read a local data file after approval-gated workflow entry."""
