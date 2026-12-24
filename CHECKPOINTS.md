@@ -59,3 +59,15 @@
 - **Verified:** All 13 tests pass, including five rogue/SQLite connector tests; `git diff --check` reported no whitespace errors.
 - **Open/Assumptions:** Connector log checks reject common credential assignment and bearer-token patterns; unknown secret formats require explicit pattern coverage.
 - **Next:** Add coverage for any newly observed credential formats before admitting additional adapters.
+
+## Local inspection and dry evaluations
+- **Done:** Added a loopback read-only FastAPI view for sanitized run summaries, status timelines, plan previews, metrics, and quarantine/redaction status; persisted the required summary fields; added a 15-scenario synthetic dry-eval script and JSON/Markdown reports; documented local commands in `readme.md`.
+- **Verified:** All 15 dry-eval scenarios passed; all 13 existing tests passed; inspection route smoke passed; focused review confirmed GET-only routes, allowlisted response fields, no artifact or dataset serving, symlink containment, secret scanning, and no auth/cloud changes. `git diff --check` reported no whitespace errors.
+- **Open/Assumptions:** Only runs saved with the new summary fields show a complete timeline and plan preview; older summaries are displayed with unknown status.
+- **Next:** Start the local view with the command in `readme.md` and inspect generated runs.
+
+## Direct inspection app launch
+- **Done:** Added repository-root import setup and a loopback Uvicorn entry point for direct `app.py` execution; clarified the empty-run state and documented both launch commands.
+- **Verified:** Direct-file import smoke passed; the server bind check could not run in this sandbox because loopback socket access is restricted.
+- **Open/Assumptions:** The view remains empty until a local approved workflow saves a run summary under `runs/`.
+- **Next:** Stop any existing server on port 8000, then launch with either documented command.
