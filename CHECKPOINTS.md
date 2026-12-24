@@ -41,3 +41,15 @@
 - **Verified:** `python -m unittest discover -s tests -p 'test_approval_gate.py' -v` passed all 6 tests. `git diff --check` reported no whitespace errors.
 - **Open/Assumptions:** Cost and token caps still require concrete values before real cost-bearing or LLM calls; mock source is for dry-run verification only.
 - **Next:** Review and approve limits before implementing any live provider path.
+
+## Direct test invocation fix
+- **Done:** Made `tests/test_approval_gate.py` add the repository root to imports when invoked as a standalone script.
+- **Verified:** Direct script invocation and unittest discovery both pass all 6 tests; `git diff --check` reported no whitespace errors.
+- **Open/Assumptions:** None for test invocation.
+- **Next:** None.
+
+## Local churn workflow
+- **Done:** Added local CSV/Parquet loading and data checks, a deterministic sklearn baseline/challenger trainer, a secret-safe local tracker, an approval-gated workflow runner, and end-to-end tests.
+- **Verified:** `test_e2e_local_run.py` passes in direct and unittest modes (2 tests); `test_approval_gate.py` passes (6 tests); `git diff --check` reported no whitespace errors.
+- **Open/Assumptions:** Feature missing values are imputed by the challenger pipeline; duplicate rows are reported and retained. Runs persist locally beneath the configured `runs/` path.
+- **Next:** Review the local workflow output and decide whether duplicate rows should block or be removed before training.
