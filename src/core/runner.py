@@ -99,7 +99,19 @@ class LocalChurnRunner:
         if not validation.valid:
             raise ValueError("dataset validation failed: " + "; ".join(validation.errors))
         training = self.trainer.train(dataset, target_column, parameters, context)
-        tracked_artifacts = self.tracker.record(context, training)
+        plan_preview = {
+            "plan_hash": approved_hash,
+            "plan_version": plan.version,
+            "steps": plan.steps,
+            "permissions": plan.permissions,
+            "input_fields_count": len(plan.inputs),
+            "estimated_cost": plan.estimated_cost,
+            "estimated_llm_tokens": plan.estimated_llm_tokens,
+            "currency": plan.currency,
+        }
+        tracked_artifacts = self.tracker.record(
+            context, training, validation, plan_preview
+        )
         return LocalRunResult(
             run_id=run_id,
             plan_hash=approved_hash,
