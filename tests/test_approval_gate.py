@@ -1,6 +1,12 @@
 """Tests for deterministic plan approval and safe summaries."""
 
+import sys
+from pathlib import Path
 import unittest
+
+# Direct script execution puts tests/ on sys.path, not the repository root.
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from src.contracts.planning import plan_hash
 from src.contracts.types import PlanApproval, PlanSpec
