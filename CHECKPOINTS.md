@@ -53,3 +53,9 @@
 - **Verified:** `test_e2e_local_run.py` passes in direct and unittest modes (2 tests); `test_approval_gate.py` passes (6 tests); `git diff --check` reported no whitespace errors.
 - **Open/Assumptions:** Feature missing values are imputed by the challenger pipeline; duplicate rows are reported and retained. Runs persist locally beneath the configured `runs/` path.
 - **Next:** Review the local workflow output and decide whether duplicate rows should block or be removed before training.
+
+## Connector extensibility and quarantine
+- **Done:** Added a read-only SQLite `DataSource`, connector safety manifests, frame/schema mutation checks, secret-safe summary/log checks, manifest admission gates, runner integration, and rogue connector tests.
+- **Verified:** All 13 tests pass, including five rogue/SQLite connector tests; `git diff --check` reported no whitespace errors.
+- **Open/Assumptions:** Connector log checks reject common credential assignment and bearer-token patterns; unknown secret formats require explicit pattern coverage.
+- **Next:** Add coverage for any newly observed credential formats before admitting additional adapters.
