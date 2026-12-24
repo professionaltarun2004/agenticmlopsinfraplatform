@@ -6,6 +6,7 @@ from uuid import uuid4
 
 from src.contracts.types import (
     ArtifactRef,
+    ConnectorManifest,
     CostLimits,
     DataSource,
     PlanApproval,
@@ -17,6 +18,7 @@ from src.contracts.types import (
     TrainingResult,
 )
 from src.core.gates import ApprovalGate
+from src.core.quarantine import ConnectorQuarantine, QuarantineViolation
 
 
 REQUIRED_PERMISSIONS = frozenset(
@@ -44,11 +46,13 @@ class LocalChurnRunner:
         trainer: Trainer,
         tracker: Tracker,
         approval_gate: ApprovalGate | None = None,
+        quarantine: ConnectorQuarantine | None = None,
     ) -> None:
         self.data_source = data_source
         self.trainer = trainer
         self.tracker = tracker
         self.approval_gate = approval_gate or ApprovalGate()
+        self.quarantine = quarantine or ConnectorQuarantine()
 
     def run(self, plan: PlanSpec, approval: PlanApproval | None) -> LocalRunResult:
         """Execute locally only after the gate accepts the exact plan approval."""
@@ -58,6 +62,11 @@ class LocalChurnRunner:
         if missing_permissions:
             missing = ", ".join(sorted(missing_permissions))
             raise PermissionError(f"plan approval lacks required permissions: {missing}")
+
+        manifest = getattr(self.data_source, "manifest", None)
+        if not isinstance(manifest, ConnectorManifest):
+            raise QuarantineViolation("data source is missing a connector manifest")
+        self.quarantine.admit_manifest(manifest)
 
         source_ref = plan.inputs.get("dataset_path")
         target_column = plan.inputs.get("target_column")
@@ -84,7 +93,9 @@ class LocalChurnRunner:
         )
 
         dataset = self.data_source.connect(source_ref, context)
-        validation = self.data_source.validate(dataset, target_column, context)
+        validation = self.quarantine.validate(
+            self.data_source, dataset, target_column, context
+        )
         if not validation.valid:
             raise ValueError("dataset validation failed: " + "; ".join(validation.errors))
         training = self.trainer.train(dataset, target_column, parameters, context)
