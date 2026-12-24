@@ -108,8 +108,22 @@ class TrainingResult:
     selected_model: str
 
 
+@dataclass(frozen=True)
+class ConnectorManifest:
+    """Declared safety properties required before connector admission."""
+
+    name: str
+    supports_dry_run: bool
+    read_only: bool
+    mutates_input_frames: bool
+    mock_only: bool
+    compliant: bool
+
+
 class DataSource(Protocol):
     """Read approved source metadata and data through a provider-neutral seam."""
+
+    manifest: ConnectorManifest
 
     def connect(self, source_ref: str, context: RunContext) -> Any:
         """Load a dataset from the approved source boundary."""
@@ -120,6 +134,10 @@ class DataSource(Protocol):
     ) -> ValidationReport:
         """Report missing values, duplicates, and target usability."""
         ...
+
+
+class IngestionSource(Protocol):
+    """Optional provider-neutral boundary for idempotent source ingestion."""
 
     def inspect(self, source_ref: str, context: RunContext) -> Mapping[str, Any]:
         """Return permitted metadata for a source without changing it."""
