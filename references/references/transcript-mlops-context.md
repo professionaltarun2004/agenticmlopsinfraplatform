@@ -1,0 +1,5 @@
+# Transcript Context Summary (Agentic MLOps)
+- Target: An agentic MLOps platform that discovers data, reasons about pipelines, and builds/manages/deploys workflows rather than relying on a fixed static DAG.
+- Referenced MLOps/infra pieces: data ingestion (e.g., Neon/Tiger Data MCP concepts), validation (Great Expectations style), feature engineering/processing, dataset versioning (DVC style), experimentation (scikit-learn, MLflow/W&B), model registry, serving (MLflow serving, Seldon Core, BentoML), monitoring/observability, drift detection, and retraining[cite: 1].
+- Operating habits: QRSPI-style questions/research before build, dry-run verification, human approvals for permissions/spend, hybrid local-first + Docker Compose single-VM fallback, and diff/PR reviews[cite: 1].
+- Note: Not all 12 stage names appear verbatim in the transcript; label inferred slots as [INFERRED - VERIFY][cite: 1].
