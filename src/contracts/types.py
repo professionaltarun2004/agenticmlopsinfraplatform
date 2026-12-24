@@ -78,8 +78,48 @@ class GateResult:
     reason: str
 
 
+@dataclass(frozen=True)
+class ValidationReport:
+    """Basic dataset quality results produced before model training."""
+
+    row_count: int
+    column_count: int
+    missing_values: Mapping[str, int]
+    duplicate_rows: int
+    target_column: str
+    target_present: bool
+    target_missing: int
+    target_classes: tuple[Any, ...]
+    errors: tuple[str, ...]
+
+    @property
+    def valid(self) -> bool:
+        """Whether the target is usable for supervised training."""
+
+        return not self.errors
+
+
+@dataclass(frozen=True)
+class TrainingResult:
+    """Comparable candidate metrics and fitted models from one local run."""
+
+    metrics: Mapping[str, float]
+    models: Mapping[str, Any]
+    selected_model: str
+
+
 class DataSource(Protocol):
     """Read approved source metadata and data through a provider-neutral seam."""
+
+    def connect(self, source_ref: str, context: RunContext) -> Any:
+        """Load a dataset from the approved source boundary."""
+        ...
+
+    def validate(
+        self, dataset: Any, target_column: str, context: RunContext
+    ) -> ValidationReport:
+        """Report missing values, duplicates, and target usability."""
+        ...
 
     def inspect(self, source_ref: str, context: RunContext) -> Mapping[str, Any]:
         """Return permitted metadata for a source without changing it."""
@@ -104,9 +144,13 @@ class Trainer(Protocol):
     """Describe the training boundary without prescribing a training runtime."""
 
     def train(
-        self, dataset: ArtifactRef, parameters: Mapping[str, Any], context: RunContext
-    ) -> ArtifactRef:
-        """Return a model artifact reference for an authorized training operation."""
+        self,
+        dataset: Any,
+        target_column: str,
+        parameters: Mapping[str, Any],
+        context: RunContext,
+    ) -> TrainingResult:
+        """Compare local model candidates under the approved run context."""
         ...
 
 
@@ -114,9 +158,9 @@ class Tracker(Protocol):
     """Record experiment metadata behind a replaceable tracking provider."""
 
     def record(
-        self, context: RunContext, metrics: Mapping[str, float], artifacts: Sequence[ArtifactRef]
-    ) -> str:
-        """Record a run summary and return its provider-neutral identifier."""
+        self, context: RunContext, result: TrainingResult
+    ) -> ArtifactRef:
+        """Persist metrics and model artifacts within the configured run boundary."""
         ...
 
 
