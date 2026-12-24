@@ -2,10 +2,11 @@
 
 import json
 from pathlib import Path
+from typing import Mapping
 
 import joblib
 
-from src.contracts.types import ArtifactRef, RunContext, TrainingResult
+from src.contracts.types import ArtifactRef, RunContext, TrainingResult, ValidationReport
 from src.core.gates import redact_sensitive
 
 
@@ -15,8 +16,14 @@ class LocalTracker:
     def __init__(self, runs_dir: str | Path = "runs") -> None:
         self.runs_dir = Path(runs_dir).expanduser().resolve()
 
-    def record(self, context: RunContext, result: TrainingResult) -> ArtifactRef:
-        """Save fitted candidates and a secret-safe metrics summary locally."""
+    def record(
+        self,
+        context: RunContext,
+        result: TrainingResult,
+        validation: ValidationReport,
+        plan_preview: Mapping[str, object],
+    ) -> ArtifactRef:
+        """Save fitted candidates and a safe, inspectable run summary locally."""
 
         run_dir = self.runs_dir / context.run_id
         run_dir.mkdir(parents=True, exist_ok=False)
@@ -35,6 +42,25 @@ class LocalTracker:
             "selected_model": result.selected_model,
             "metrics": metrics,
             "model_files": model_files,
+            "status": "completed",
+            "status_timeline": [
+                {"stage": stage, "status": "completed"}
+                for stage in ("connect", "validate", "train", "log")
+            ],
+            "validation": {
+                "valid": validation.valid,
+                "row_count": validation.row_count,
+                "column_count": validation.column_count,
+                "missing_value_cells": sum(validation.missing_values.values()),
+                "columns_with_missing_values": len(validation.missing_values),
+                "duplicate_rows": validation.duplicate_rows,
+                "target_present": validation.target_present,
+                "target_missing": validation.target_missing,
+                "target_class_count": len(validation.target_classes),
+            },
+            "plan_preview": redact_sensitive(dict(plan_preview)),
+            "quarantine_status": "passed",
+            "redaction_status": "sensitive keys redacted",
         }
         metrics_path = run_dir / "metrics.json"
         metrics_path.write_text(
