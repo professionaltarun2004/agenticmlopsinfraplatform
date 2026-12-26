@@ -1,5 +1,6 @@
 """Provider-neutral contract models and deterministic plan identity."""
 
+from .proposals import PlanProposer, PlanRequest
 from .planning import plan_hash
 from .types import (
     ArtifactRef,
@@ -28,6 +29,8 @@ __all__ = [
     "IngestionSource",
     "IngestionReceipt",
     "PlanApproval",
+    "PlanProposer",
+    "PlanRequest",
     "PlanSpec",
     "Registry",
     "RunContext",

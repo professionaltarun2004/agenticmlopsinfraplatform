@@ -77,3 +77,9 @@
 - **Verified:** Seed CLI created the summary and a second invocation reused it without overwrite; app run-list handler returned the completed connect/validate/train/log timeline, safe plan preview, and metrics from the same path. The seed directory contains only `metrics.json`. All 13 unit/E2E/quarantine tests passed. Dry-eval JSON and Markdown reports agree at 15/15; `git diff --check` reported no whitespace errors.
 - **Open/Assumptions:** None for the local demo seed. It is explicitly synthetic and does not represent a production run.
 - **Next:** Open or refresh the local inspection view to inspect the seeded run.
+
+## V2 provider-neutral NL plan proposer
+- **Done:** Added `PlanRequest` and the provider-neutral `PlanProposer` contract plus a deterministic local churn proposer. It emits an unapproved `PlanSpec` only; unsupported, negated, remote, external, and mutating requests are rejected.
+- **Verified:** All 19 unit/E2E/quarantine/proposer tests passed. Eval reports were regenerated and confirmed consistent at 15/15. Existing DataSource/Trainer/Tracker/Registry interfaces remain unchanged; no provider calls or execution path were added. `git diff --check` reported no whitespace errors.
+- **Open/Assumptions:** The initial proposer intentionally supports only local churn-prediction intent; broader intent coverage needs its own contract and safety tests.
+- **Next:** Review the proposer on `codex/v2-nl-plan-proposer` before selecting another V2 slice.
