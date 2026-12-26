@@ -18,6 +18,34 @@ python scripts/seed_demo_run.py
 
 The command uses the same repository-root `runs/` directory as the app, writes only `runs/demo-approved-local-churn/metrics.json`, and refuses to overwrite an existing path. Synthetic CSV data and model binaries are temporary and removed when the command exits.
 
+## Docker Compose
+
+Docker Compose provides a single-host portability fallback for the same local workflow. It does not configure a cloud VM, production data, or credentials. The inspection service binds only to `127.0.0.1`, mounts `runs/` read-only, and serves sanitized summaries. The CLI runner is opt-in, has no network access, and mounts `runs/` for its approved synthetic summary output. When seeding, the host `runs/` directory must be writable by Docker; inspection keeps its separate mount read-only.
+
+Build and start inspection:
+
+```powershell
+docker compose up --build -d inspection
+```
+
+Open `http://127.0.0.1:8000`. To create the approved synthetic demo summary from the CLI service:
+
+```powershell
+docker compose --profile cli run --rm runner
+```
+
+Stop the inspection service with:
+
+```powershell
+docker compose down
+```
+
+The image copies only `src/`, `scripts/`, and the pinned Python dependencies. `.dockerignore` excludes local `runs/`, environment files, key material, and repository-only content. Compose defines no secrets, environment credentials, or external service dependency.
+
+## Local-first boundary
+
+Local workstation Python remains the primary execution path. Docker Compose is the supported fallback for packaging the runner and read-only inspection view together on one local host or VM. This boundary does not add remote deployment, cloud billing, or production credential handling.
+
 Run the synthetic local safety evaluations with:
 
 ```powershell

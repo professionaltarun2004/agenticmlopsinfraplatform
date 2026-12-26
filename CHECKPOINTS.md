@@ -95,3 +95,9 @@
 - **Verified:** All 32 tests pass; direct PostgreSQL test execution passes all 13 connector tests; eval JSON/Markdown match at 15/15; `git diff --check` passes.
 - **Open/Assumptions:** No live PostgreSQL/Neon account was used; production use still requires an explicit DSN and table allowlist.
 - **Next:** Commit Slice A, then switch to `codex/v2-docker-compose`.
+
+## V2 Docker Compose portability bundle
+- **Done:** Added a minimal runtime image, isolated Compose inspection and CLI services, a non-destructive allowlist/config smoke test, and local Python/Compose startup and local-first fallback notes.
+- **Verified:** All 34 unit/E2E/quarantine/NL/Postgres/Compose tests pass; Compose config resolves with the CLI profile; eval JSON/Markdown match at 15/15; `git diff --check` passes.
+- **Open/Assumptions:** Docker Compose configuration was validated, but no image build or container startup was run in this environment.
+- **Next:** Build and launch the inspection service locally, then verify it reads the shared `runs/` mount.
