@@ -101,3 +101,9 @@
 - **Verified:** All 34 unit/E2E/quarantine/NL/Postgres/Compose tests pass; Compose config resolves with the CLI profile; eval JSON/Markdown match at 15/15; `git diff --check` passes.
 - **Open/Assumptions:** Docker Compose configuration was validated, but no image build or container startup was run in this environment.
 - **Next:** Build and launch the inspection service locally, then verify it reads the shared `runs/` mount.
+
+## V3 drift summary and approval loop
+- **Done:** Added deterministic aggregate feature/label drift scores and an advisory retraining proposal that returns an unapproved `PlanSpec`; no provider contract or execution path changed.
+- **Verified:** Drift, hash invalidation, summary/UI redaction, and full workflow tests pass (39 total); Compose config is valid; eval JSON/Markdown match at 15/15; `git diff --check` passes.
+- **Open/Assumptions:** Drift scores are simple bounded mean displacement and total variation heuristics; operators must review domain-specific thresholds before relying on recommendations.
+- **Next:** Review the proposal fields and threshold behavior before connecting drift checks to persisted runs.
