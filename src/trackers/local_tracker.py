@@ -8,13 +8,18 @@ import joblib
 
 from src.contracts.types import ArtifactRef, RunContext, TrainingResult, ValidationReport
 from src.core.gates import redact_sensitive
+from src.core.paths import DEFAULT_RUNS_DIR
 
 
 class LocalTracker:
     """Write metrics and model artifacts to a local ``runs/`` directory."""
 
-    def __init__(self, runs_dir: str | Path = "runs") -> None:
-        self.runs_dir = Path(runs_dir).expanduser().resolve()
+    def __init__(self, runs_dir: str | Path | None = None) -> None:
+        self.runs_dir = (
+            Path(runs_dir).expanduser().resolve()
+            if runs_dir is not None
+            else DEFAULT_RUNS_DIR
+        )
 
     def record(
         self,
