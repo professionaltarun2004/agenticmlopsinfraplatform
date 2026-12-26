@@ -83,3 +83,15 @@
 - **Verified:** All 19 unit/E2E/quarantine/proposer tests passed. Eval reports were regenerated and confirmed consistent at 15/15. Existing DataSource/Trainer/Tracker/Registry interfaces remain unchanged; no provider calls or execution path were added. `git diff --check` reported no whitespace errors.
 - **Open/Assumptions:** The initial proposer intentionally supports only local churn-prediction intent; broader intent coverage needs its own contract and safety tests.
 - **Next:** Review the proposer on `codex/v2-nl-plan-proposer` before selecting another V2 slice.
+
+## V2 read-only PostgreSQL connector
+- **Done:** Added a generic allowlisted PostgreSQL `DataSource` adapter with read-only transactions, dry-run table discovery/schema inspection, exact-plan hash/version read approval, sensitive-column/value blocking, and injectable DB-API factory tests. Existing provider contracts and UI summaries were left unchanged.
+- **Verified:** All 30 unit/E2E/quarantine/NL/Postgres tests passed; eval JSON and Markdown reports agree at 15/15; `git diff --check` reported no whitespace errors. Tests used only an offline fake driver.
+- **Open/Assumptions:** No live PostgreSQL/Neon DSN or installed driver was used; a deployment must provide its DSN and explicit table allowlist.
+- **Next:** Review the connector and test coverage on `codex/v2-readonly-postgres` before any approved non-production connection is configured.
+
+## Slice A PostgreSQL audit and direct test fix
+- **Done:** Audited read-only transaction ordering, table/identifier allowlisting, secret-safe connection/query errors, and exact plan hash/version approval; added edge-case tests and the direct-test import bootstrap.
+- **Verified:** All 32 tests pass; direct PostgreSQL test execution passes all 13 connector tests; eval JSON/Markdown match at 15/15; `git diff --check` passes.
+- **Open/Assumptions:** No live PostgreSQL/Neon account was used; production use still requires an explicit DSN and table allowlist.
+- **Next:** Commit Slice A, then switch to `codex/v2-docker-compose`.
