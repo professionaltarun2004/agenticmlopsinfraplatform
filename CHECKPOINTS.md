@@ -71,3 +71,9 @@
 - **Verified:** Direct-file import smoke passed; the server bind check could not run in this sandbox because loopback socket access is restricted.
 - **Open/Assumptions:** The view remains empty until a local approved workflow saves a run summary under `runs/`.
 - **Next:** Stop any existing server on port 8000, then launch with either documented command.
+
+## Approved demo seed and verification
+- **Done:** Centralized the repository-root `runs/` path for the tracker and inspection app; added `scripts/seed_demo_run.py` and documented its CLI. It runs through `ApprovalGate`, keeps synthetic CSV and fitted models in temporary storage, and writes only a non-overwriting `metrics.json` summary.
+- **Verified:** Seed CLI created the summary and a second invocation reused it without overwrite; app run-list handler returned the completed connect/validate/train/log timeline, safe plan preview, and metrics from the same path. The seed directory contains only `metrics.json`. All 13 unit/E2E/quarantine tests passed. Dry-eval JSON and Markdown reports agree at 15/15; `git diff --check` reported no whitespace errors.
+- **Open/Assumptions:** None for the local demo seed. It is explicitly synthetic and does not represent a production run.
+- **Next:** Open or refresh the local inspection view to inspect the seeded run.
