@@ -71,3 +71,33 @@
 - **Verified:** Direct-file import smoke passed; the server bind check could not run in this sandbox because loopback socket access is restricted.
 - **Open/Assumptions:** The view remains empty until a local approved workflow saves a run summary under `runs/`.
 - **Next:** Stop any existing server on port 8000, then launch with either documented command.
+
+## Approved demo seed and verification
+- **Done:** Centralized the repository-root `runs/` path for the tracker and inspection app; added `scripts/seed_demo_run.py` and documented its CLI. It runs through `ApprovalGate`, keeps synthetic CSV and fitted models in temporary storage, and writes only a non-overwriting `metrics.json` summary.
+- **Verified:** Seed CLI created the summary and a second invocation reused it without overwrite; app run-list handler returned the completed connect/validate/train/log timeline, safe plan preview, and metrics from the same path. The seed directory contains only `metrics.json`. All 13 unit/E2E/quarantine tests passed. Dry-eval JSON and Markdown reports agree at 15/15; `git diff --check` reported no whitespace errors.
+- **Open/Assumptions:** None for the local demo seed. It is explicitly synthetic and does not represent a production run.
+- **Next:** Open or refresh the local inspection view to inspect the seeded run.
+
+## V2 provider-neutral NL plan proposer
+- **Done:** Added `PlanRequest` and the provider-neutral `PlanProposer` contract plus a deterministic local churn proposer. It emits an unapproved `PlanSpec` only; unsupported, negated, remote, external, and mutating requests are rejected.
+- **Verified:** All 19 unit/E2E/quarantine/proposer tests passed. Eval reports were regenerated and confirmed consistent at 15/15. Existing DataSource/Trainer/Tracker/Registry interfaces remain unchanged; no provider calls or execution path were added. `git diff --check` reported no whitespace errors.
+- **Open/Assumptions:** The initial proposer intentionally supports only local churn-prediction intent; broader intent coverage needs its own contract and safety tests.
+- **Next:** Review the proposer on `codex/v2-nl-plan-proposer` before selecting another V2 slice.
+
+## V2 read-only PostgreSQL connector
+- **Done:** Added a generic allowlisted PostgreSQL `DataSource` adapter with read-only transactions, dry-run table discovery/schema inspection, exact-plan hash/version read approval, sensitive-column/value blocking, and injectable DB-API factory tests. Existing provider contracts and UI summaries were left unchanged.
+- **Verified:** All 30 unit/E2E/quarantine/NL/Postgres tests passed; eval JSON and Markdown reports agree at 15/15; `git diff --check` reported no whitespace errors. Tests used only an offline fake driver.
+- **Open/Assumptions:** No live PostgreSQL/Neon DSN or installed driver was used; a deployment must provide its DSN and explicit table allowlist.
+- **Next:** Review the connector and test coverage on `codex/v2-readonly-postgres` before any approved non-production connection is configured.
+
+## Slice A PostgreSQL audit and direct test fix
+- **Done:** Audited read-only transaction ordering, table/identifier allowlisting, secret-safe connection/query errors, and exact plan hash/version approval; added edge-case tests and the direct-test import bootstrap.
+- **Verified:** All 32 tests pass; direct PostgreSQL test execution passes all 13 connector tests; eval JSON/Markdown match at 15/15; `git diff --check` passes.
+- **Open/Assumptions:** No live PostgreSQL/Neon account was used; production use still requires an explicit DSN and table allowlist.
+- **Next:** Commit Slice A, then switch to `codex/v2-docker-compose`.
+
+## V2 Docker Compose portability bundle
+- **Done:** Added a minimal runtime image, isolated Compose inspection and CLI services, a non-destructive allowlist/config smoke test, and local Python/Compose startup and local-first fallback notes.
+- **Verified:** All 34 unit/E2E/quarantine/NL/Postgres/Compose tests pass; Compose config resolves with the CLI profile; eval JSON/Markdown match at 15/15; `git diff --check` passes.
+- **Open/Assumptions:** Docker Compose configuration was validated, but no image build or container startup was run in this environment.
+- **Next:** Build and launch the inspection service locally, then verify it reads the shared `runs/` mount.

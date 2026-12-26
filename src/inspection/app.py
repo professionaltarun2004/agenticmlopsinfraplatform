@@ -14,6 +14,7 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from src.core.quarantine import ConnectorQuarantine, QuarantineViolation
+from src.core.paths import DEFAULT_RUNS_DIR
 
 _SECRET_PATTERN = re.compile(
     r"(?i)\b(?:api[_-]?key|access[_-]?token|auth(?:orization)?|password|"
@@ -158,10 +159,10 @@ def _safe_run(directory: Path, quarantine: ConnectorQuarantine) -> dict[str, Any
     }
 
 
-def create_app(runs_dir: str | Path = "runs") -> FastAPI:
+def create_app(runs_dir: str | Path | None = None) -> FastAPI:
     """Create a local read-only inspection app for one runs directory."""
 
-    root = Path(runs_dir).expanduser().resolve()
+    root = Path(runs_dir).expanduser().resolve() if runs_dir is not None else DEFAULT_RUNS_DIR
     quarantine = ConnectorQuarantine()
     app = FastAPI(
         title="Local run inspection",

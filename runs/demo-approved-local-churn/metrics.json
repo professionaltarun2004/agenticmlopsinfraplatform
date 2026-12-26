@@ -1,0 +1,67 @@
+{
+  "demo_seeded": true,
+  "metrics": {
+    "baseline_accuracy": 0.6666666666666666,
+    "baseline_f1_weighted": 0.5333333333333333,
+    "challenger_accuracy": 0.5,
+    "challenger_f1_weighted": 0.4444444444444444,
+    "test_rows": 12.0
+  },
+  "model_files": {},
+  "plan_hash": "b0771049441e09b2b320bb9a46d008672743dc8a4b29e91fe2baa9b05ad7a5a3",
+  "plan_id": "demo-approved-local-churn",
+  "plan_preview": {
+    "currency": "USD",
+    "estimated_cost": 0.0,
+    "estimated_llm_tokens": "[REDACTED]",
+    "input_fields_count": 3,
+    "permissions": [
+      "local_read",
+      "local_train",
+      "local_artifact_write"
+    ],
+    "plan_hash": "b0771049441e09b2b320bb9a46d008672743dc8a4b29e91fe2baa9b05ad7a5a3",
+    "plan_version": "v1",
+    "steps": [
+      "connect",
+      "validate",
+      "train",
+      "log"
+    ]
+  },
+  "plan_version": "v1",
+  "quarantine_status": "passed",
+  "redaction_status": "sensitive keys redacted",
+  "run_id": "demo-approved-local-churn",
+  "selected_model": "baseline",
+  "status": "completed",
+  "status_timeline": [
+    {
+      "stage": "connect",
+      "status": "completed"
+    },
+    {
+      "stage": "validate",
+      "status": "completed"
+    },
+    {
+      "stage": "train",
+      "status": "completed"
+    },
+    {
+      "stage": "log",
+      "status": "completed"
+    }
+  ],
+  "validation": {
+    "column_count": 4,
+    "columns_with_missing_values": 0,
+    "duplicate_rows": 0,
+    "missing_value_cells": 0,
+    "row_count": 48,
+    "target_class_count": 2,
+    "target_missing": 0,
+    "target_present": true,
+    "valid": true
+  }
+}
