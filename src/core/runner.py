@@ -85,7 +85,7 @@ class LocalChurnRunner:
             is_dry_run=False,
             allowed_capabilities=plan.permissions,
             cost_limits=CostLimits(
-                max_llm_tokens=plan.estimated_llm_tokens,
+                max_llm_tokens=approval.max_llm_tokens if approval else None,
                 max_external_cost=approval.max_external_cost if approval else None,
                 currency=plan.currency,
             ),

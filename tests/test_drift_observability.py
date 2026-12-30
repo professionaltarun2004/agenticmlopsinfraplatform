@@ -56,10 +56,11 @@ class DriftObservabilityTests(unittest.TestCase):
             summary, dataset_path="data/churn.csv", target_column="churn"
         )
         approval = PlanApproval(
-            plan_hash=plan_hash(approved_plan),
+            plan_hash=plan_hash(approved_plan, max_external_cost=0.0, max_llm_tokens=0),
             plan_version=approved_plan.version,
             permissions=approved_plan.permissions,
             max_external_cost=0.0,
+            max_llm_tokens=0,
         )
         self.assertTrue(gate.check(approved_plan, approval).allowed)
 

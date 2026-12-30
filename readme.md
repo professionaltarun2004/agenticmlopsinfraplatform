@@ -46,6 +46,10 @@ The image copies only `src/`, `scripts/`, and the pinned Python dependencies. `.
 
 Local workstation Python remains the primary execution path. Docker Compose is the supported fallback for packaging the runner and read-only inspection view together on one local host or VM. This boundary does not add remote deployment, cloud billing, or production credential handling.
 
+## Approval caps
+
+`ApprovalGate` defaults to hard ceilings of 100,000 estimated LLM tokens and 100 external-cost units per plan, interpreted in the plan's declared currency. Operators can set tighter limits when constructing the gate. Plans require numeric estimates; non-finite or negative estimates are rejected. Approval hashes include the plan estimates and the exact approved token/cost caps, so edits to either invalidate the approval.
+
 Run the synthetic local safety evaluations with:
 
 ```powershell

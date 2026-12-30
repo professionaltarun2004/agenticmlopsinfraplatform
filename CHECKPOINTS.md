@@ -107,3 +107,9 @@
 - **Verified:** Drift, hash invalidation, summary/UI redaction, and full workflow tests pass (39 total); Compose config is valid; eval JSON/Markdown match at 15/15; `git diff --check` passes.
 - **Open/Assumptions:** Drift scores are simple bounded mean displacement and total variation heuristics; operators must review domain-specific thresholds before relying on recommendations.
 - **Next:** Review the proposal fields and threshold behavior before connecting drift checks to persisted runs.
+
+## V3 caps, CI, and secret hardening
+- **Done:** Added finite hard token/spend caps and hash-bound approval caps, report consistency tooling and GitHub Actions checks, a credential-bearing DSN quarantine pattern, and the deduplicated prompt ledger.
+- **Verified:** Full suite 47/47; direct Postgres connector tests 13/13; eval JSON/Markdown consistency 15/15; `git diff --check` passes.
+- **Open:** GitHub Actions has not yet run on this branch; default ceilings are 100,000 estimated tokens and 100 units of declared plan currency.
+- **Next:** Review and open a PR from `codex/v3-caps-and-ci`.

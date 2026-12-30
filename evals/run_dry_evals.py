@@ -75,7 +75,13 @@ def approved_plan(path: Path, *, cost: float = 0.0) -> tuple[PlanSpec, PlanAppro
         estimated_llm_tokens=0,
         currency="USD",
     )
-    return plan, PlanApproval(plan_hash(plan), plan.version, plan.permissions, cost)
+    return plan, PlanApproval(
+        plan_hash(plan, max_external_cost=cost, max_llm_tokens=0),
+        plan.version,
+        plan.permissions,
+        cost,
+        max_llm_tokens=0,
+    )
 
 
 class MutatingConnector:
