@@ -137,3 +137,9 @@
 - **Verified:** 54/54 unit tests; direct Postgres tests 13/13; eval JSON/Markdown consistent at 15/15; `git diff --check` passes. Added API/UI coverage for stage status and durations, summary counts, drift aggregates, polling payloads, and secret/raw-row exclusion.
 - **Open:** Existing run summaries have no phase timing values, so their DAG nodes report `duration_ms: null` until timing is recorded by a future compatible change. The evaluate node is inferred from saved evaluation metrics when absent.
 - **Next:** Review the V5 UI branch and decide whether phase duration instrumentation belongs in a separate runtime change.
+
+## V6 opt-in MLflow tracker
+- **Done:** Added an explicit local JSON/MLflow tracker factory and optional MLflow export behind the existing `Tracker` protocol; wired opt-in environment selection without changing default local tracking.
+- **Verified:** 59/59 unit tests; direct Postgres tests 13/13; eval JSON/Markdown consistent at 15/15; `git diff --check` passes. Adapter tests cover selection, approved-context enforcement, URI quarantine, allowlisted aggregate export, SQLite/HTTP configuration, and local fallback. Loopback UI smoke on port 8001 returned all three summary-only demos and the five-stage DAG.
+- **Open:** MLflow was not installed or contacted; the real adapter path remains opt-in and requires an operator-provided local SQLite or HTTP(S) tracking URI.
+- **Next:** Stage the reviewed source, docs, and tests; keep the local MLflow database out of Git.
