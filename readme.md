@@ -10,6 +10,8 @@ python -m uvicorn src.inspection.app:app --host 127.0.0.1 --port 8000
 
 Open `http://127.0.0.1:8000`. Tabs provide run inspection, a local churn proposer and approval queue, connector status, and a read-only drift check. Proposals remain unapproved until the displayed exact plan hash is approved; the run endpoint requires that in-memory approval. Responses expose allowlisted summaries only, never raw rows, credentials, DSNs, or model binaries.
 
+Run inspection includes a five-stage DAG, baseline/challenger metric comparison, and aggregate feature-shift bars when scores were saved. The step feed polls sanitized summaries from `runs/`; duration values are displayed only when a run summary recorded them. The feed adds no execution controls.
+
 Seed one approved synthetic run for inspection:
 
 ```powershell

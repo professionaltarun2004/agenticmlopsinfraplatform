@@ -39,6 +39,8 @@ class DriftObservabilityTests(unittest.TestCase):
         self.assertGreater(summary.label_shift_score, 0.25)
         self.assertTrue(summary.retraining_recommended)
         self.assertEqual(summary.shifted_feature_count, 2)
+        self.assertEqual(len(summary.feature_shift_scores), 2)
+        self.assertTrue(all(0.0 <= score <= 1.0 for score in summary.feature_shift_scores))
 
     def test_recommendation_builds_an_unapproved_plan_only(self) -> None:
         summary = evaluate_drift(self.reference, self.current, target_column="churn")

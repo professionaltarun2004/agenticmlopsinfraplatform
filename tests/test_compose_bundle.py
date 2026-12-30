@@ -50,6 +50,7 @@ class ComposeBundleTests(unittest.TestCase):
                 {
                     ("/", "GET"),
                     ("/api/runs", "GET"),
+                    ("/api/events", "GET"),
                     ("/api/connectors", "GET"),
                     ("/api/proposals", "POST"),
                     ("/api/drift/propose", "POST"),
@@ -60,6 +61,7 @@ class ComposeBundleTests(unittest.TestCase):
             self.assertEqual(response[0]["status"], "completed")
             self.assertEqual(response[0]["metrics"], {"baseline_accuracy": 0.8})
             self.assertEqual([step["stage"] for step in response[0]["status_timeline"]], ["connect", "validate", "train", "log"])
+            self.assertEqual([step["stage"] for step in response[0]["stage_dag"]], ["connect", "validate", "train", "evaluate", "log"])
             for forbidden in ("PRIVATE_ROW_SENTINEL", "PRIVATE_MODEL_SENTINEL", "PRIVATE_TOKEN_SENTINEL", "raw_rows", "model_files", "api_key"):
                 self.assertNotIn(forbidden, encoded)
             self.assertEqual(summary_path.read_bytes(), before)
