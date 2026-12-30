@@ -54,10 +54,11 @@ def approved_plan(dataset_path: Path) -> tuple[PlanSpec, PlanApproval]:
         currency="USD",
     )
     approval = PlanApproval(
-        plan_hash=plan_hash(plan),
+        plan_hash=plan_hash(plan, max_external_cost=0.0, max_llm_tokens=0),
         plan_version=plan.version,
         permissions=plan.permissions,
         max_external_cost=0.0,
+        max_llm_tokens=0,
     )
     return plan, approval
 

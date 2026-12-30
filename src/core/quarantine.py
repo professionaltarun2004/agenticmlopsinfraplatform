@@ -16,7 +16,8 @@ from src.core.gates import redact_sensitive
 
 
 _SECRET_PATTERN = re.compile(
-    r"(?i)\b(?:api[_-]?key|access[_-]?token|auth(?:orization)?|password|"
+    r"(?i)\b(?:postgres(?:ql)?|mysql|mongodb(?:\+srv)?)://[^@\s:/]+:[^@\s/]+@[^?\s]+|"
+    r"\b(?:api[_-]?key|access[_-]?token|auth(?:orization)?|password|"
     r"passwd|secret|client[_-]?secret)\b\s*[:=]\s*"
     r"(?:bearer\s+)?[^\s,;]+|\bbearer\s+[A-Za-z0-9._~+/-]{8,}"
 )

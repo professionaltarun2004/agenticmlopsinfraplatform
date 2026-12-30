@@ -44,6 +44,7 @@ class PlanApproval:
     plan_version: str
     permissions: tuple[str, ...]
     max_external_cost: float | None
+    max_llm_tokens: int | None = None
 
 
 @dataclass(frozen=True)

@@ -85,6 +85,22 @@ class ConnectorQuarantineTests(unittest.TestCase):
         with self.assertRaisesRegex(QuarantineViolation, "secret-like"):
             self.quarantine.validate(RogueLoggingConnector(), self.data, "churn", context())
 
+    def test_rejects_credential_bearing_database_url_in_summary(self) -> None:
+        with self.assertRaisesRegex(QuarantineViolation, "secret-like"):
+            self.quarantine.sanitize_summary(
+                {"message": "failed postgres://operator:db-secret@db.internal/customer"}
+            )
+
+    def test_rejects_bearer_and_api_key_edge_patterns(self) -> None:
+        for message in (
+            "Authorization: Bearer edge-case-token-12345",
+            "api-key = edge-case-value-12345",
+        ):
+            with self.subTest(message=message), self.assertRaisesRegex(
+                QuarantineViolation, "secret-like"
+            ):
+                self.quarantine.sanitize_summary({"message": message})
+
     def test_redacts_sensitive_summary_keys_and_rejects_unkeyed_secret_patterns(self) -> None:
         safe = self.quarantine.sanitize_summary(
             {"row_count": 2, "access_token": "hidden-value"}
