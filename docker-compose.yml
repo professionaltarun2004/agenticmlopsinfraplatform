@@ -9,7 +9,6 @@ services:
       - type: bind
         source: ./runs
         target: /app/runs
-        read_only: true
     read_only: true
     tmpfs:
       - /tmp

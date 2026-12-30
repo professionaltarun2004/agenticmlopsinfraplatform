@@ -97,20 +97,25 @@ class DriftObservabilityTests(unittest.TestCase):
             self.assertNotIn(forbidden, serialized_plan)
 
         with tempfile.TemporaryDirectory() as temp_dir:
-            run_dir = Path(temp_dir) / "drift-run"
+            run_dir = Path(temp_dir) / "demo-drift-run"
             run_dir.mkdir()
             (run_dir / "metrics.json").write_text(
                 json.dumps(
                     {
-                        "run_id": "drift-run",
+                        "run_id": "demo-drift-run",
                         "status": "completed",
                         "status_timeline": [],
                         "plan_preview": {
                             "steps": list(proposal.steps),
                             "permissions": list(proposal.permissions),
                         },
-                        "metrics": summary.as_safe_dict()
-                        | {"customer_note": "PRIVATE_ROW_SENTINEL", "api_key": "PRIVATE_SECRET_SENTINEL"},
+                        "metrics": {
+                            "baseline_accuracy": 0.8,
+                            "customer_note": "PRIVATE_ROW_SENTINEL",
+                            "api_key": "PRIVATE_SECRET_SENTINEL",
+                        },
+                        "drift_summary": summary.as_safe_dict()
+                        | {"customer_value": "PRIVATE_ROW_SENTINEL"},
                         "raw_rows": [{"customer": "PRIVATE_ROW_SENTINEL"}],
                         "model_files": {"model": "PRIVATE_MODEL_SENTINEL.joblib"},
                     }

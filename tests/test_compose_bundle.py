@@ -17,11 +17,11 @@ class ComposeBundleTests(unittest.TestCase):
     def test_inspection_response_is_allowlisted_and_does_not_change_summary(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             root = Path(temp_dir)
-            run_dir = root / "safe-run"
+            run_dir = root / "demo-safe-run"
             run_dir.mkdir()
             summary_path = run_dir / "metrics.json"
             original = {
-                "run_id": "safe-run",
+                "run_id": "demo-safe-run",
                 "status": "completed",
                 "status_timeline": [
                     {"stage": "connect", "status": "completed"},
@@ -32,7 +32,7 @@ class ComposeBundleTests(unittest.TestCase):
                 "plan_preview": {"plan_hash": "hash-1", "steps": ["connect", "train"]},
                 "validation": {"valid": True, "row_count": 48},
                 "selected_model": "baseline",
-                "metrics": {"accuracy": 0.8},
+                "metrics": {"baseline_accuracy": 0.8},
                 "quarantine_status": "passed",
                 "raw_rows": [{"customer": "PRIVATE_ROW_SENTINEL"}],
                 "model_files": {"baseline": "PRIVATE_MODEL_SENTINEL.joblib"},
@@ -45,9 +45,20 @@ class ComposeBundleTests(unittest.TestCase):
             response = next(route.endpoint() for route in app.routes if route.path == "/api/runs")
             encoded = json.dumps(response, sort_keys=True)
 
-            self.assertEqual([route.methods for route in app.routes if hasattr(route, "methods")], [{"GET"}, {"GET"}])
+            self.assertEqual(
+                {(route.path, method) for route in app.routes if hasattr(route, "methods") for method in route.methods},
+                {
+                    ("/", "GET"),
+                    ("/api/runs", "GET"),
+                    ("/api/connectors", "GET"),
+                    ("/api/proposals", "POST"),
+                    ("/api/drift/propose", "POST"),
+                    ("/api/proposals/{digest}/approve", "POST"),
+                    ("/api/proposals/{digest}/run", "POST"),
+                },
+            )
             self.assertEqual(response[0]["status"], "completed")
-            self.assertEqual(response[0]["metrics"], {"accuracy": 0.8})
+            self.assertEqual(response[0]["metrics"], {"baseline_accuracy": 0.8})
             self.assertEqual([step["stage"] for step in response[0]["status_timeline"]], ["connect", "validate", "train", "log"])
             for forbidden in ("PRIVATE_ROW_SENTINEL", "PRIVATE_MODEL_SENTINEL", "PRIVATE_TOKEN_SENTINEL", "raw_rows", "model_files", "api_key"):
                 self.assertNotIn(forbidden, encoded)
@@ -71,7 +82,7 @@ class ComposeBundleTests(unittest.TestCase):
         runner = services["runner"]
         inspection_mount = next(mount for mount in inspection["volumes"] if mount["target"] == "/app/runs")
         runner_mount = next(mount for mount in runner["volumes"] if mount["target"] == "/app/runs")
-        self.assertTrue(inspection_mount["read_only"])
+        self.assertFalse(inspection_mount.get("read_only", False))
         self.assertFalse(runner_mount.get("read_only", False))
         self.assertTrue(inspection["read_only"])
         self.assertTrue(runner["read_only"])

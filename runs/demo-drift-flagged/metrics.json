@@ -1,0 +1,68 @@
+{
+  "drift_summary": {
+    "feature_count": 3,
+    "feature_shift_score": 0.72,
+    "label_shift_score": 0.31,
+    "retraining_recommended": true,
+    "shifted_feature_count": 2,
+    "threshold": 0.25
+  },
+  "metrics": {
+    "baseline_accuracy": 0.66,
+    "challenger_accuracy": 0.7
+  },
+  "model_files": {},
+  "plan_hash": "bc89067e01232c038973f2cb0130be75214178860d480daf896875b0acc9d487",
+  "plan_id": "drift-triggered-local-retraining",
+  "plan_preview": {
+    "approval_status": "unapproved",
+    "cost_cap": 0.0,
+    "currency": null,
+    "estimated_cost": 0.0,
+    "input_fields_count": 3,
+    "llm_cap": 0,
+    "permissions": [
+      "local_read",
+      "local_train",
+      "local_artifact_write"
+    ],
+    "plan_hash": "bc89067e01232c038973f2cb0130be75214178860d480daf896875b0acc9d487",
+    "plan_version": "v1",
+    "steps": [
+      "connect",
+      "validate",
+      "train",
+      "log"
+    ]
+  },
+  "plan_version": "v1",
+  "quarantine_status": "passed",
+  "redaction_status": "passed",
+  "run_id": "demo-drift-flagged",
+  "selected_model": null,
+  "status": "blocked",
+  "status_timeline": [
+    {
+      "stage": "connect",
+      "status": "completed"
+    },
+    {
+      "stage": "validate",
+      "status": "completed"
+    },
+    {
+      "stage": "train",
+      "status": "blocked"
+    },
+    {
+      "stage": "log",
+      "status": "blocked"
+    }
+  ],
+  "ui_scenario": "drift-flagged-unapproved",
+  "validation": {
+    "column_count": 4,
+    "row_count": 48,
+    "valid": true
+  }
+}

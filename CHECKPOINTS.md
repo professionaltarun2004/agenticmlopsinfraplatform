@@ -119,3 +119,15 @@
 - **Verified:** Full suite 47/47; eval JSON/Markdown consistency 15/15; GitHub Actions `test` job succeeded; `git diff --check` passes.
 - **Open:** Live provider integrations, UI credential flows, and VM hosting remain deferred.
 - **Next:** No additional implementation slice; keep future integrations behind explicit contracts and approval boundaries.
+
+## V4 local control plane
+- **Done:** Added Runs & Experiments, NL proposal/approval, connector status, and drift tabs; added exact-hash approve-then-run endpoints and three summary-only UI seed scenarios. Compose keeps the container root read-only and grants writes only through the `runs/` volume for approved artifacts.
+- **Verified:** Full suite 52/52; direct Postgres tests 13/13; eval JSON/Markdown consistency 15/15; UI payload redaction and explicit approval tests pass; `git diff --check` passes.
+- **Open:** Proposal and approval state is in-memory and resets when the local app restarts; Postgres status is informational and does not open a connection.
+- **Next:** Review the local UI and the exact-hash approval flow before opening a PR.
+
+## Genesis adoption review and platform architecture
+- **Done:** Added an upstream Genesis adoption review and documented the harness/runtime boundary, provider-neutral extension seams, safety spine, and future sanitized DAG/metric views.
+- **Verified:** Reviewed upstream README and `tools/genesis.mjs`; read-only `genesis adopt .` prints discovery data, while `--write`/`--apply` enter the write path. No Genesis artifacts were created.
+- **Open:** The Genesis CLI is not installed, so its local discovery command could not be run; `.genesis/` adoption remains unapproved. Existing `SPEC.md`, checkpoints, prompt ledger, and safety tests must remain authoritative.
+- **Next:** Review the adoption report after the CLI is installed in a controlled environment; decide separately whether Genesis harness state is wanted.
