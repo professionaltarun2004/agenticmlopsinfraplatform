@@ -1,0 +1,32 @@
+{
+  "drift_summary": {},
+  "metrics": {},
+  "model_files": {},
+  "plan_id": "demo-rogue-connector",
+  "plan_preview": {},
+  "quarantine_status": "blocked",
+  "redaction_status": "passed",
+  "run_id": "demo-quarantined-connector",
+  "selected_model": null,
+  "status": "quarantined",
+  "status_timeline": [
+    {
+      "stage": "connect",
+      "status": "failed"
+    },
+    {
+      "stage": "validate",
+      "status": "blocked"
+    },
+    {
+      "stage": "train",
+      "status": "blocked"
+    },
+    {
+      "stage": "log",
+      "status": "blocked"
+    }
+  ],
+  "ui_scenario": "quarantined-connector",
+  "validation": {}
+}

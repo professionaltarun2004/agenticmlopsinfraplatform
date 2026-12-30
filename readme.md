@@ -1,6 +1,6 @@
-# Local run inspection
+# Local MLOps control plane
 
-Start the read-only local inspection view from the repository root with either command:
+Start the loopback-local control plane from the repository root with either command:
 
 ```powershell
 python src/inspection/app.py
@@ -8,7 +8,7 @@ python src/inspection/app.py
 python -m uvicorn src.inspection.app:app --host 127.0.0.1 --port 8000
 ```
 
-Open `http://127.0.0.1:8000`. The view reads sanitized summaries from `runs/` and does not expose model files or dataset contents. It shows an empty state until an approved local run has been saved.
+Open `http://127.0.0.1:8000`. Tabs provide run inspection, a local churn proposer and approval queue, connector status, and a read-only drift check. Proposals remain unapproved until the displayed exact plan hash is approved; the run endpoint requires that in-memory approval. Responses expose allowlisted summaries only, never raw rows, credentials, DSNs, or model binaries.
 
 Seed one approved synthetic run for inspection:
 
@@ -18,9 +18,23 @@ python scripts/seed_demo_run.py
 
 The command uses the same repository-root `runs/` directory as the app, writes only `runs/demo-approved-local-churn/metrics.json`, and refuses to overwrite an existing path. Synthetic CSV data and model binaries are temporary and removed when the command exits.
 
+Populate the multi-run view with three summary-only scenarios:
+
+```powershell
+python scripts/seed_demo_run.py --ui-scenarios
+```
+
+This reuses or creates a completed baseline/challenger summary, a drift-flagged unapproved proposal summary, and a quarantined connector summary. It refuses to overwrite unexpected files. The two additional scenarios contain only `metrics.json`; they do not simulate model fitting or connector execution.
+
+For the same seed in Compose, append the option to the CLI runner:
+
+```powershell
+docker compose --profile cli run --rm runner --ui-scenarios
+```
+
 ## Docker Compose
 
-Docker Compose provides a single-host portability fallback for the same local workflow. It does not configure a cloud VM, production data, or credentials. The inspection service binds only to `127.0.0.1`, mounts `runs/` read-only, and serves sanitized summaries. The CLI runner is opt-in, has no network access, and mounts `runs/` for its approved synthetic summary output. When seeding, the host `runs/` directory must be writable by Docker; inspection keeps its separate mount read-only.
+Docker Compose provides a single-host portability fallback for the same local workflow. It does not configure a cloud VM, production data, or credentials. The control-plane service binds only to `127.0.0.1` and mounts `runs/` for approved artifact writes; inspection routes still return sanitized summaries only. The container root remains read-only. The CLI runner is opt-in and has no network access. When seeding or running an approved plan, the host `runs/` directory must be writable by Docker.
 
 Build and start inspection:
 
