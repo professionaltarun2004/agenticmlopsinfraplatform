@@ -113,3 +113,9 @@
 - **Verified:** Full suite 47/47; direct Postgres connector tests 13/13; eval JSON/Markdown consistency 15/15; `git diff --check` passes.
 - **Open:** GitHub Actions has not yet run on this branch; default ceilings are 100,000 estimated tokens and 100 units of declared plan currency.
 - **Next:** Review and open a PR from `codex/v3-caps-and-ci`.
+
+## V1.1.0 merged baseline closeout
+- **Done:** PR #2 (drift proposals) and PR #3 (caps/CI) merged; local `main` synced to `origin/main`, V3 branches removed, and `v1.1.0` tagged. Added deferred/non-goal notes for live W&B/MLflow, UI credentials, and VM hosting.
+- **Verified:** Full suite 47/47; eval JSON/Markdown consistency 15/15; GitHub Actions `test` job succeeded; `git diff --check` passes.
+- **Open:** Live provider integrations, UI credential flows, and VM hosting remain deferred.
+- **Next:** No additional implementation slice; keep future integrations behind explicit contracts and approval boundaries.

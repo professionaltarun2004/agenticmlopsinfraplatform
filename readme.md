@@ -50,6 +50,14 @@ Local workstation Python remains the primary execution path. Docker Compose is t
 
 `ApprovalGate` defaults to hard ceilings of 100,000 estimated LLM tokens and 100 external-cost units per plan, interpreted in the plan's declared currency. Operators can set tighter limits when constructing the gate. Plans require numeric estimates; non-finite or negative estimates are rejected. Approval hashes include the plan estimates and the exact approved token/cost caps, so edits to either invalidate the approval.
 
+## Deferred / Non-Goals
+
+- Live Weights & Biases and MLflow provider integrations are deferred.
+- UI-managed connector setup and credential entry flows are out of scope.
+- VM hosting and cloud deployment automation are out of scope.
+- Production data access, external uploads, and mutating connector actions remain outside this local pilot.
+- Future slices must preserve exact-plan approval, numeric caps, and quarantine redaction.
+
 Run the synthetic local safety evaluations with:
 
 ```powershell

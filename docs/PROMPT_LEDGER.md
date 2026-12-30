@@ -27,3 +27,11 @@ No entries below are marked `[verbatim]`; they are checkpoint-mapped summaries r
 - **V2 provider and portability slices** — Keep proposer output unapproved, add offline-testable read-only Postgres, and package the inspection UI plus CLI for one local host. Checkpoints: `V2 provider-neutral NL plan proposer`, `V2 read-only PostgreSQL connector`, `Slice A PostgreSQL audit and direct test fix`, `V2 Docker Compose portability bundle`.
 - **V3 drift and approval loop** — Aggregate feature/label shifts into an advisory retraining `PlanSpec`; preserve exact-hash approval and redacted inspection summaries. Checkpoint: `V3 drift summary and approval loop`.
 - **Current caps, CI, and hardening slice** — Enforce numeric token/spend ceilings, automate unit/connector/eval/diff checks, and quarantine credential-bearing DSN edge cases. Checkpoint: this branch's `V3 caps, CI, and secret hardening` entry.
+
+## Deferred / Non-Goals
+
+- Live Weights & Biases and MLflow provider integrations are deferred.
+- UI-managed connector setup and credential entry flows are out of scope.
+- VM hosting and cloud deployment automation are out of scope.
+- Production data access, external uploads, and mutating connector actions remain outside this local pilot.
+- Future slices must preserve exact-plan approval, numeric caps, and quarantine redaction.
