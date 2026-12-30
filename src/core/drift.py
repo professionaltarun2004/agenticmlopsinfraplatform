@@ -20,6 +20,7 @@ class DriftSummary:
     feature_count: int
     threshold: float
     retraining_recommended: bool
+    feature_shift_scores: tuple[float, ...] = ()
 
     def as_safe_dict(self) -> dict[str, Any]:
         """Return only finite aggregate values suitable for run summaries."""
@@ -31,6 +32,7 @@ class DriftSummary:
             "feature_count": self.feature_count,
             "threshold": self.threshold,
             "retraining_recommended": self.retraining_recommended,
+            "feature_shift_scores": self.feature_shift_scores,
         }
 
 
@@ -108,6 +110,7 @@ def evaluate_drift(
         feature_count=len(feature_scores),
         threshold=threshold,
         retraining_recommended=max(feature_score, label_score) >= threshold,
+        feature_shift_scores=tuple(feature_scores),
     )
 
 

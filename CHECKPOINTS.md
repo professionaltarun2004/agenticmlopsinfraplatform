@@ -131,3 +131,9 @@
 - **Verified:** Reviewed upstream README and `tools/genesis.mjs`; read-only `genesis adopt .` prints discovery data, while `--write`/`--apply` enter the write path. No Genesis artifacts were created.
 - **Open:** The Genesis CLI is not installed, so its local discovery command could not be run; `.genesis/` adoption remains unapproved. Existing `SPEC.md`, checkpoints, prompt ledger, and safety tests must remain authoritative.
 - **Next:** Review the adoption report after the CLI is installed in a controlled environment; decide separately whether Genesis harness state is wanted.
+
+## V5 visual observability
+- **Done:** Added a five-stage clickable DAG, inline SVG metric comparison, threshold-marked aggregate drift bars, and a polling event feed sourced from allowlisted `runs/` summaries.
+- **Verified:** 54/54 unit tests; direct Postgres tests 13/13; eval JSON/Markdown consistent at 15/15; `git diff --check` passes. Added API/UI coverage for stage status and durations, summary counts, drift aggregates, polling payloads, and secret/raw-row exclusion.
+- **Open:** Existing run summaries have no phase timing values, so their DAG nodes report `duration_ms: null` until timing is recorded by a future compatible change. The evaluate node is inferred from saved evaluation metrics when absent.
+- **Next:** Review the V5 UI branch and decide whether phase duration instrumentation belongs in a separate runtime change.

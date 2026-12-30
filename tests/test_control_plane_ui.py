@@ -16,6 +16,71 @@ def endpoint(app, path: str, method: str):
 
 
 class ControlPlaneUITests(unittest.TestCase):
+    def test_dag_comparison_drift_and_polled_events_are_allowlisted(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            run_dir = Path(temp_dir) / "demo-observe"
+            run_dir.mkdir()
+            (run_dir / "metrics.json").write_text(
+                json.dumps(
+                    {
+                        "run_id": "demo-observe",
+                        "status": "completed",
+                        "status_timeline": [
+                            {"stage": "connect", "status": "completed", "duration_ms": 12.5},
+                            {"stage": "validate", "status": "completed", "duration_ms": 20},
+                            {"stage": "train", "status": "completed", "duration_ms": 150},
+                            {"stage": "log", "status": "completed", "duration_ms": 8},
+                        ],
+                        "validation": {"row_count": 48, "column_count": 4},
+                        "metrics": {
+                            "baseline_accuracy": 0.66,
+                            "challenger_accuracy": 0.71,
+                            "baseline_f1_weighted": 0.61,
+                            "challenger_f1_weighted": 0.69,
+                            "test_rows": 10,
+                        },
+                        "drift_summary": {"threshold": 0.25, "feature_shift_scores": [0.1, 0.8], "feature_names": ["SECRET_COLUMN_SENTINEL"]},
+                        "raw_rows": [{"customer": "RAW_ROW_SENTINEL"}],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            blocked_dir = Path(temp_dir) / "demo-blocked"
+            blocked_dir.mkdir()
+            (blocked_dir / "metrics.json").write_text(
+                json.dumps(
+                    {
+                        "run_id": "demo-blocked",
+                        "status": "quarantined",
+                        "status_timeline": [{"stage": "train", "status": "completed"}],
+                        "metrics": {"baseline_accuracy": 0.8},
+                    }
+                ),
+                encoding="utf-8",
+            )
+            app = create_app(temp_dir)
+            runs = {item["run_id"]: item for item in endpoint(app, "/api/runs", "GET")()}
+            run = runs["demo-observe"]
+            events = endpoint(app, "/api/events", "GET")()
+            self.assertEqual([node["stage"] for node in run["stage_dag"]], ["connect", "validate", "train", "evaluate", "log"])
+            self.assertEqual(run["stage_dag"][0]["duration_ms"], 12.5)
+            self.assertEqual(run["stage_dag"][1]["counts"], {"row_count": 48, "column_count": 4})
+            self.assertEqual(run["stage_dag"][3]["status"], "completed")
+            self.assertEqual(runs["demo-blocked"]["stage_dag"][3]["status"], "blocked")
+            self.assertEqual(run["drift_summary"]["feature_shift_scores"], [0.1, 0.8])
+            payload = json.dumps({"run": run, "events": events})
+            for forbidden in ("RAW_ROW_SENTINEL", "SECRET_COLUMN_SENTINEL", "raw_rows", "feature_names"):
+                self.assertNotIn(forbidden, payload)
+            self.assertEqual(set(events["events"][0]), {"event_id", "run_id", "stage", "status", "duration_ms", "counts"})
+
+    def test_page_has_svg_comparison_and_polling_but_no_auto_run_control(self) -> None:
+        page = endpoint(create_app(), "/", "GET")()
+        self.assertIn('id="metric-chart"', page)
+        self.assertIn("setInterval(loadEvents,5000)", page)
+        self.assertIn("duration not recorded", page)
+        self.assertIn("/api/events", page)
+        self.assertNotIn("Run now", page)
+
     def test_ui_exposes_four_tabs_and_switches_between_multiple_runs(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             seed_ui_scenarios(temp_dir)
@@ -36,6 +101,10 @@ class ControlPlaneUITests(unittest.TestCase):
             self.assertEqual(by_id["demo-drift-flagged"]["status"], "blocked")
             self.assertFalse(by_id["demo-drift-flagged"]["plan_preview"]["approval_status"] == "approved")
             self.assertEqual(by_id["demo-quarantined-connector"]["status"], "quarantined")
+            self.assertEqual(
+                [node["stage"] for node in by_id["demo-approved-local-churn"]["stage_dag"]],
+                ["connect", "validate", "train", "evaluate", "log"],
+            )
             for run_dir in Path(temp_dir).iterdir():
                 self.assertEqual({path.name for path in run_dir.iterdir()}, {"metrics.json"})
 
@@ -147,7 +216,7 @@ class ControlPlaneUITests(unittest.TestCase):
             )
             results = endpoint(app, "/api/runs", "GET")()
             result = {item["run_id"]: item for item in results}
-            encoded = json.dumps(result)
+            encoded = json.dumps({"runs": result, "events": endpoint(app, "/api/events", "GET")()})
             for forbidden in (
                 "ROW_SENTINEL",
                 "SECRET_SENTINEL",
