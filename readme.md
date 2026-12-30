@@ -66,6 +66,12 @@ Local workstation Python remains the primary execution path. Docker Compose is t
 
 `ApprovalGate` defaults to hard ceilings of 100,000 estimated LLM tokens and 100 external-cost units per plan, interpreted in the plan's declared currency. Operators can set tighter limits when constructing the gate. Plans require numeric estimates; non-finite or negative estimates are rejected. Approval hashes include the plan estimates and the exact approved token/cost caps, so edits to either invalidate the approval.
 
+## Optional MLflow tracker
+
+Local JSON tracking remains the default. To opt in for a local MLflow store or an HTTP MLflow tracking server, install the optional `mlflow` Python package and set `MLOPS_TRACKER_PROVIDER=mlflow` plus `MLFLOW_TRACKING_URI` before starting the app. Example PowerShell settings are `$env:MLOPS_TRACKER_PROVIDER = "mlflow"` and `$env:MLFLOW_TRACKING_URI = "sqlite:///mlflow.db"`. Start a local server with `mlflow server --backend-store-uri sqlite:///mlflow.db --host 127.0.0.1 --port 5000`, or point the adapter at an existing HTTP(S) tracking server. SQLite is the recommended local backend; file-store URIs may require an explicit MLflow compatibility setting. The adapter rejects URIs containing user information or query data.
+
+Every export still follows the runner's exact-hash `ApprovalGate` check and verifies the approval identity in its run context. MLflow receives allowlisted numeric metrics and safe run/plan identifiers only; source paths, raw rows, credentials, DSNs, and model binaries are excluded. A tracking-server failure keeps the local JSON run and reports a generic local-fallback status without echoing the client error.
+
 ## Deferred / Non-Goals
 
 - Live Weights & Biases and MLflow provider integrations are deferred.

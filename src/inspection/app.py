@@ -25,7 +25,7 @@ from src.core.nl_planner import LocalChurnPlanProposer, PlanProposalError
 from src.core.paths import DEFAULT_RUNS_DIR
 from src.core.quarantine import ConnectorQuarantine, QuarantineViolation
 from src.core.runner import LocalChurnRunner
-from src.trackers.local_tracker import LocalTracker
+from src.trackers.factory import tracker_from_environment
 from src.trainers.sklearn_trainer import SklearnTrainer
 
 _SECRET_PATTERN = re.compile(
@@ -412,7 +412,7 @@ def create_app(
         return LocalChurnRunner(
             data_source=LocalFileDataSource(),
             trainer=SklearnTrainer(),
-            tracker=LocalTracker(root),
+            tracker=tracker_from_environment(root),
             approval_gate=gate,
             quarantine=quarantine,
         )
